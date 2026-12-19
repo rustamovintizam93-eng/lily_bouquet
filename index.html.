@@ -1,0 +1,445 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08050c">
+<title>Flower Garden</title>
+
+<style>
+* { box-sizing:border-box; }
+
+html,body {
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:#08050c;
+}
+
+body {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:
+    radial-gradient(ellipse at 50% 52%,
+    #241326 0%, #100a17 48%, #050408 100%);
+}
+
+.scene {
+  width:min(100vw, 500px);
+  height:min(100dvh, 850px);
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+}
+
+canvas {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+
+.ambient {
+  position:absolute;
+  width:80%;
+  height:55%;
+  left:10%;
+  top:20%;
+  background:radial-gradient(ellipse,
+    #b84d8a22,transparent 70%);
+  filter:blur(35px);
+  animation:glow 6s ease-in-out infinite alternate;
+}
+
+svg {
+  position:absolute;
+  width:100%;
+  height:100%;
+  inset:0;
+  overflow:visible;
+}
+
+.stem {
+  fill:none;
+  stroke:url(#stem);
+  stroke-width:5;
+  stroke-linecap:round;
+}
+
+.leaf {
+  fill:url(#leaf);
+  stroke:#8b9b6b;
+  stroke-width:.8;
+}
+
+.vein {
+  fill:none;
+  stroke:#c0c994;
+  stroke-width:1;
+  opacity:.45;
+}
+
+.flower {
+  transform-box:fill-box;
+  transform-origin:50% 100%;
+  animation:sway 5s ease-in-out infinite;
+}
+
+.flower:nth-of-type(2) { animation-delay:-1.8s; }
+.flower:nth-of-type(3) { animation-delay:-3.2s; }
+
+.petals {
+  transform-box:fill-box;
+  transform-origin:50% 90%;
+  animation:open 3.5s cubic-bezier(.2,.8,.2,1) both;
+}
+
+.flower:nth-of-type(2) .petals { animation-delay:.5s; }
+.flower:nth-of-type(3) .petals { animation-delay:1s; }
+
+.petal {
+  fill:url(#pink);
+  stroke:#f5c2da;
+  stroke-width:1.2;
+  stroke-opacity:.5;
+}
+
+.petal.back { fill:url(#backPink); }
+
+.petal-vein {
+  fill:none;
+  stroke:#b94f82;
+  stroke-width:1;
+  opacity:.4;
+}
+
+.anther {
+  fill:#e7ad55;
+  stroke:#f7d58b;
+  stroke-width:.6;
+}
+
+.filament {
+  fill:none;
+  stroke:#f1d4a0;
+  stroke-width:1.8;
+  stroke-linecap:round;
+}
+
+.bloom-center {
+  fill:#c77d45;
+  stroke:#f3c87c;
+  stroke-width:1;
+}
+
+.wrapper {
+  fill:url(#paper);
+  stroke:#e9b5ce;
+  stroke-opacity:.55;
+  stroke-width:1.5;
+}
+
+.wrapper-fold {
+  fill:none;
+  stroke:#f5d0df;
+  stroke-width:1.5;
+  opacity:.6;
+}
+
+.ribbon {
+  fill:url(#ribbon);
+  stroke:#f6c6dc;
+  stroke-width:1;
+}
+
+@keyframes sway {
+  0%,100% { transform:rotate(-1.5deg); }
+  50% { transform:rotate(1.5deg); }
+}
+
+@keyframes open {
+  0% { transform:scale(.35); opacity:.2; }
+  100% { transform:scale(1); opacity:1; }
+}
+
+@keyframes glow {
+  from { opacity:.45; transform:scale(.9); }
+  to { opacity:1; transform:scale(1.1); }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="scene">
+<div class="ambient"></div>
+<canvas id="particles"></canvas>
+
+<svg viewBox="0 0 400 750" preserveAspectRatio="xMidYMid meet">
+<defs>
+
+  <radialGradient id="pink" cx="45%" cy="25%" r="80%">
+    <stop offset="0" stop-color="#fff0f7"/>
+    <stop offset=".35" stop-color="#f6c5dc"/>
+    <stop offset=".72" stop-color="#dc87b0"/>
+    <stop offset="1" stop-color="#a84f7d"/>
+  </radialGradient>
+
+  <linearGradient id="backPink" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#f7d6e5"/>
+    <stop offset=".5" stop-color="#d989b2"/>
+    <stop offset="1" stop-color="#a44a78"/>
+  </linearGradient>
+
+  <linearGradient id="stem" x1="0" x2="1">
+    <stop stop-color="#294d39"/>
+    <stop offset=".5" stop-color="#92a86e"/>
+    <stop offset="1" stop-color="#31583e"/>
+  </linearGradient>
+
+  <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#b0c38b"/>
+    <stop offset=".5" stop-color="#66835b"/>
+    <stop offset="1" stop-color="#263d31"/>
+  </linearGradient>
+
+  <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#f1c2d7"/>
+    <stop offset=".4" stop-color="#c77c9f"/>
+    <stop offset="1" stop-color="#80445f"/>
+  </linearGradient>
+
+  <linearGradient id="ribbon" x1="0" x2="1" y1="0" y2="1">
+    <stop stop-color="#ffe4ef"/>
+    <stop offset=".5" stop-color="#d77ba7"/>
+    <stop offset="1" stop-color="#a84d79"/>
+  </linearGradient>
+
+  <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
+    <feGaussianBlur stdDeviation="7" result="blur"/>
+    <feMerge>
+      <feMergeNode in="blur"/>
+      <feMergeNode in="SourceGraphic"/>
+    </feMerge>
+  </filter>
+
+  <g id="lily">
+    <!-- Six curved petals -->
+    <g class="petals">
+      <path class="petal back"
+        d="M0 5 C-32 -12 -48 -57 -23 -91
+        C-9 -111 3 -91 0 -62
+        C-2 -37 3 -13 0 5Z"
+        transform="rotate(-65)"/>
+      <path class="petal back"
+        d="M0 5 C-32 -12 -48 -57 -23 -91
+        C-9 -111 3 -91 0 -62
+        C-2 -37 3 -13 0 5Z"
+        transform="rotate(65)"/>
+
+      <path class="petal"
+        d="M0 5 C-30 -15 -43 -58 -20 -95
+        C-8 -113 8 -93 5 -66
+        C4 -38 8 -13 0 5Z"
+        transform="rotate(-125)"/>
+
+      <path class="petal"
+        d="M0 5 C-30 -15 -43 -58 -20 -95
+        C-8 -113 8 -93 5 -66
+        C4 -38 8 -13 0 5Z"
+        transform="rotate(125)"/>
+
+      <path class="petal"
+        d="M0 5 C-30 -15 -43 -58 -20 -95
+        C-8 -113 8 -93 5 -66
+        C4 -38 8 -13 0 5Z"
+        transform="rotate(-5)"/>
+
+      <path class="petal"
+        d="M0 5 C-30 -15 -43 -58 -20 -95
+        C-8 -113 8 -93 5 -66
+        C4 -38 8 -13 0 5Z"
+        transform="rotate(185)"/>
+
+      <!-- Petal details -->
+      <path class="petal-vein" d="M0 0 Q-10 -38 -14 -77"/>
+      <path class="petal-vein" d="M0 0 Q10 -38 14 -77"/>
+
+      <!-- Flower center -->
+      <circle class="bloom-center" r="7"/>
+
+      <g class="filament">
+        <path d="M0 0 Q-25 -26 -35 -49"/>
+        <path d="M0 0 Q25 -26 35 -49"/>
+        <path d="M0 0 Q-12 -35 -14 -56"/>
+        <path d="M0 0 Q12 -35 14 -56"/>
+        <path d="M0 0 Q0 -40 0 -60"/>
+      </g>
+
+      <g class="anther">
+        <ellipse cx="-35" cy="-49" rx="4" ry="7" transform="rotate(-35 -35 -49)"/>
+        <ellipse cx="35" cy="-49" rx="4" ry="7" transform="rotate(35 35 -49)"/>
+        <ellipse cx="-14" cy="-56" rx="4" ry="7"/>
+        <ellipse cx="14" cy="-56" rx="4" ry="7"/>
+        <ellipse cy="-60" rx="4" ry="7"/>
+      </g>
+    </g>
+  </g>
+
+</defs>
+
+<!-- Stems -->
+<path class="stem" d="M200 560 Q170 400 105 245"/>
+<path class="stem" d="M200 560 Q200 380 200 190"/>
+<path class="stem" d="M200 560 Q235 390 295 250"/>
+
+<!-- Leaves -->
+<g>
+  <path class="leaf" d="M155 460 Q85 395 75 440 Q105 493 155 460Z"/>
+  <path class="vein" d="M155 460 Q112 445 75 440"/>
+
+  <path class="leaf" d="M220 420 Q300 355 307 402 Q277 447 220 420Z"/>
+  <path class="vein" d="M220 420 Q270 410 307 402"/>
+
+  <path class="leaf" d="M190 500 Q115 480 120 520 Q160 540 190 500Z"/>
+  <path class="vein" d="M190 500 Q150 510 120 520"/>
+
+  <path class="leaf" d="M230 480 Q310 445 305 490 Q270 520 230 480Z"/>
+  <path class="vein" d="M230 480 Q280 485 305 490"/>
+</g>
+
+<!-- Three lilies -->
+<g class="flower" transform="translate(105 245) scale(.8)">
+  <use href="#lily"/>
+</g>
+
+<g class="flower" transform="translate(200 190) scale(1.12)">
+  <use href="#lily"/>
+</g>
+
+<g class="flower" transform="translate(295 250) scale(.83)">
+  <use href="#lily"/>
+</g>
+
+<!-- Bouquet wrapping -->
+<path class="wrapper"
+  d="M85 370 Q200 405 315 370
+  L260 650 Q200 690 140 650Z"/>
+
+<path class="wrapper-fold"
+  d="M85 370 Q135 490 140 650
+  M315 370 Q265 490 260 650
+  M110 395 Q200 470 290 395"/>
+
+<path class="wrapper-fold"
+  d="M130 430 Q190 500 190 655
+  M270 430 Q210 500 210 655"/>
+
+<!-- Ribbon knot -->
+<path class="ribbon"
+  d="M195 570 Q130 515 145 565 Q165 590 195 578
+  Q225 515 255 565 Q245 590 205 578Z"/>
+
+<path class="ribbon"
+  d="M195 578 Q165 615 172 642 L200 624 L225 644 L208 578Z"/>
+
+<ellipse cx="200" cy="575" rx="13" ry="10" class="ribbon"/>
+
+</svg>
+</div>
+
+<script>
+const canvas = document.getElementById("particles");
+const ctx = canvas.getContext("2d");
+const scene = document.querySelector(".scene");
+
+let w,h,dpr;
+let stars=[];
+let petals=[];
+
+function resize(){
+  dpr=Math.min(devicePixelRatio||1,2);
+  w=scene.clientWidth;
+  h=scene.clientHeight;
+  canvas.width=w*dpr;
+  canvas.height=h*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+
+  stars=Array.from({length:90},()=>({
+    x:Math.random()*w,
+    y:Math.random()*h,
+    r:Math.random()*1.5+.3,
+    phase:Math.random()*6,
+    speed:Math.random()*.7+.2
+  }));
+
+  petals=Array.from({length:13},()=>({
+    x:Math.random()*w,
+    y:Math.random()*h,
+    size:Math.random()*5+3,
+    speed:Math.random()*.45+.2,
+    drift:Math.random()*1.2-.6,
+    rotation:Math.random()*6,
+    spin:Math.random()*.025-.0125
+  }));
+}
+
+let frame=0;
+
+function draw(){
+  ctx.clearRect(0,0,w,h);
+  frame+=.01;
+
+  // Glowing stars
+  stars.forEach(s=>{
+    const a=.2+.65*(.5+.5*Math.sin(frame*s.speed+s.phase));
+    ctx.beginPath();
+    ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,215,238,${a})`;
+    ctx.shadowBlur=10;
+    ctx.shadowColor="#ff9dce";
+    ctx.fill();
+  });
+
+  ctx.shadowBlur=0;
+
+  // Falling petals
+  petals.forEach(p=>{
+    p.y+=p.speed;
+    p.x+=p.drift+Math.sin(frame+p.rotation)*.35;
+    p.rotation+=p.spin;
+
+    if(p.y>h+20){
+      p.y=-20;
+      p.x=Math.random()*w;
+    }
+
+    ctx.save();
+    ctx.translate(p.x,p.y);
+    ctx.rotate(p.rotation);
+    ctx.fillStyle="rgba(239,163,197,.65)";
+    ctx.beginPath();
+    ctx.ellipse(0,0,p.size,p.size*.48,0,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  requestAnimationFrame(draw);
+}
+
+window.addEventListener("resize",resize);
+resize();
+draw();
+</script>
+</body>
+</html>
